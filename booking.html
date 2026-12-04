@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجز موعد - جسور</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Cairo',sans-serif;background:#F6F9FB;color:#14303A}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}
+header a{color:#0F766E;text-decoration:none;font-weight:800;font-size:26px}
+main{max-width:520px;margin:0 auto;padding:12px 20px 40px}
+h1{font-size:30px;margin:8px 0}
+.sub{color:#4A6168;line-height:1.8;margin:0 0 20px}
+form{background:#fff;border-radius:20px;padding:24px;box-shadow:0 2px 12px rgba(20,48,58,.08)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;box-sizing:border-box;border:2px solid #DCE7EA;border-radius:10px;padding:12px;font:400 16px 'Cairo';background:#fff;color:#14303A}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0F766E}
+button{width:100%;margin-top:22px;background:#0F766E;color:#fff;border:0;border-radius:10px;padding:14px;font:600 18px 'Cairo';min-height:48px;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:16px;padding:14px;border-radius:10px;display:none;font-weight:600;line-height:1.7}
+.ok{background:#E3F1EF;color:#0B5A54}
+.err{background:#FDECEC;color:#9B1C1C}
+</style>
+</head>
+<body>
+<header><a href="index.html">جسور</a></header>
+<main>
+<h1>احجز موعداً</h1>
+<p class="sub">املأ المعلومات وسنتواصل معك لتأكيد الموعد. الخدمة مجانية.</p>
+<form id="f">
+<label for="name">الاسم الكامل</label>
+<input id="name" required maxlength="80">
+<label for="phone">رقم الهاتف</label>
+<input id="phone" type="tel" inputmode="tel" required maxlength="20" placeholder="0555 00 00 00">
+<label for="type">نوع المرافقة</label>
+<select id="type" required>
+<option value="">اختر...</option>
+<option>مرافقة نفسية</option>
+<option>توجيه مهني</option>
+</select>
+<label for="date">التاريخ</label>
+<input id="date" type="date" required>
+<label for="time">الساعة</label>
+<select id="time" required>
+<option value="">اختر...</option>
+<option>09:00</option><option>10:00</option><option>11:00</option>
+<option>14:00</option><option>15:00</option><option>16:00</option>
+</select>
+<label for="note">ملاحظة (اختياري)</label>
+<textarea id="note" rows="3" maxlength="300"></textarea>
+<button id="btn" type="submit">تأكيد الحجز</button>
+<div id="msg"></div>
+</form>
+</main>
+<script>
+const URL_SB="https://tibutykesdjcwgrfnswc.supabase.co";
+const KEY="sb_publishable_2KGhqxbfsk_1hiBtl60_rA_NVhHop0H";
+const d=document.getElementById("date");
+d.min=new Date().toISOString().split("T")[0];
+const msg=document.getElementById("msg");
+function show(t,c){msg.textContent=t;msg.className=c;msg.style.display="block"}
+document.getElementById("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("btn");
+  btn.disabled=true;msg.style.display="none";
+  const data={
+    name:document.getElementById("name").value.trim(),
+    phone:document.getElementById("phone").value.trim(),
+    type:document.getElementById("type").value,
+    date:d.value,
+    time:document.getElementById("time").value,
+    note:document.getElementById("note").value.trim()
+  };
+  try{
+    const r=await fetch(URL_SB+"/rest/v1/appointments",{
+      method:"POST",
+      headers:{"apikey":KEY,"Content-Type":"application/json","Prefer":"return=minimal"},
+      body:JSON.stringify(data)
+    });
+    if(r.ok){show("تم استلام طلبك بنجاح. سنتواصل معك قريباً لتأكيد الموعد.","ok");e.target.reset()}
+    else{show("حدث خطأ، حاول مرة أخرى.","err")}
+  }catch(x){show("تعذر الاتصال، تحقق من الإنترنت.","err")}
+  btn.disabled=false;
+});
+</script>
+</body>
+</html>
